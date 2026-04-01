@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: api-template-demo
+  output:
+    ansi:
+      enabled: always
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  profiles:
+    active: local  # perfil por defecto al correr en tu máquina
+  threads:
+    virtual:
+      enabled: true  # virtual threads para toda la app
+
+server:
+  servlet:
+    context-path: /api-template-demo
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    try-it-out-enabled: true   # permite ejecutar requests desde el UI
+    display-request-duration: true
+  api-docs:
+    path: /api-docs
+    enabled: true
+
+rest-client:
+  connect-timeout: 5s
+  read-timeout: 10s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never  # no exponer info interna por defecto

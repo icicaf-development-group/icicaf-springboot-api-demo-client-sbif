@@ -1,0 +1,17 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318  # recibe desde tu app
+
+exporters:
+  otlp/jaeger:
+    endpoint: jaeger:4317       # reenvía a Jaeger
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers:  [otlp]
+      exporters:  [otlp/jaeger]

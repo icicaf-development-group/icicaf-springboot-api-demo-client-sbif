@@ -1,0 +1,12 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://qa-db-server:5432/cencopay_qa
+    username: qa_user
+    password: qa_pass
+
+logging:
+  level:
+    root: INFO
