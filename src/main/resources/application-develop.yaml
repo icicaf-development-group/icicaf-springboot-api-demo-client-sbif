@@ -3,9 +3,27 @@ server:
 
 logging:
   level:
-    root: DEBUG
+    root: WARN
 
 management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,caches,metrics,prometheus  # TODO expuesto local (health, metrics, info, httptrace, mappings, etc)
   endpoint:
     health:
-      show-details: always  # en dev se ve todo el detalle
+      show-details: always
+    env:
+      enabled: true  # ⭐ HABILITA ENV explícitamente
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true  # ⭐ Habilita /actuator/prometheus
+
+  tracing:
+    sampling:
+      probability: 1.0
+
+  otlp:
+    tracing:
+      endpoint: http://localhost:4318/v1/traces
