@@ -7,7 +7,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: [self-hosted, windows, minikube]
+    runs-on: self-hosted
     environment:
       name: develop
 
