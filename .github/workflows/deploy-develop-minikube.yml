@@ -28,7 +28,7 @@ jobs:
 
       - name: Verificar herramientas
         run: |
-          docker version
+          docker --version
           kubectl version --client
           minikube version
 
@@ -45,7 +45,7 @@ jobs:
           }
 
       - name: Build imagen
-       run: |
+        run: |
           docker build -t "$($env:APP_NAME):$($env:IMAGE_TAG)" .
 
       - name: Cargar imagen en minikube
