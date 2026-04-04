@@ -1,0 +1,38 @@
+Qué vas a configurar
+Necesitas dejar listas estas 3 cosas:
+
+Un runner self-hosted en la máquina que tiene acceso a Minikube.
+
+Un archivo de workflow en .github/workflows/.
+
+Tus manifiestos Kubernetes en una carpeta como k8s/.
+
+Como ya tienes el deployment.yml, ahora GitHub te falta sobre todo en la parte del runner y del workflow.
+
+Paso 1: crear el runner en GitHub
+En tu repositorio:
+
+Entra a Settings.
+
+Ve a Actions.
+
+Entra a Runners.
+
+Haz clic en New self-hosted runner.
+
+Elige Linux y la arquitectura de tu máquina.
+
+GitHub te mostrará comandos concretos para descargar, extraer y registrar el runner en tu repositorio. Ese registro usa un token temporal y GitHub indica que ese token dura una hora.
+
+Paso 2: instalar el runner en tu máquina
+Haz esto en la máquina que:
+
+tiene Docker,
+
+tiene kubectl,
+
+tiene minikube,
+
+y puede hablar con tu clúster local.
+
+GitHub normalmente te entrega comandos de este estilo:
