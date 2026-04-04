@@ -15,6 +15,7 @@ spec:                                               # Especificación: aquí def
   revisionHistoryLimit: 3                           # guarda un historial corto de revisiones para rollback sin acumular demasiados ReplicaSets.
   selector:                                         # El selector indica qué Pods pertenecen a este Deployment y debe coincidir con las labels del template. Si no coinciden, el Deployment no administrará correctamente sus Pods.
     matchLabels:
+      app: mi-app-develop
       app.kubernetes.io/name: mi-app
       app.kubernetes.io/instance: mi-app-develop
       app.kubernetes.io/environment: develop
@@ -26,6 +27,7 @@ spec:                                               # Especificación: aquí def
   template:
     metadata:                                       # es la definición del Pod que el Deployment va a clonar. Cada cambio dentro de template genera una nueva revisión del Deployment.
       labels:
+        app: mi-app-develop
         app.kubernetes.io/name: mi-app
         app.kubernetes.io/instance: mi-app-develop
         app.kubernetes.io/component: backend
@@ -41,15 +43,9 @@ spec:                                               # Especificación: aquí def
             - name: http
               containerPort: 8080                   # puerto interno del contenedor.
               protocol: TCP                         # protocolo usado.
-          env:                                      # env permite inyectar configuración directamente en el contenedor. Kubernetes soporta variables directas y también importadas desde ConfigMaps o Secrets.
-            - name: APP_ENV                         # variable propia para identificar ambiente.
-              value: "develop"
-            - name: TZ                              # zona horaria.
-              value: "America/Santiago"
-            - name: SERVER_PORT                     # puerto de arranque, si tu app lo usa.
-              value: "8080"
-            - name: SPRING_PROFILES_ACTIVE          # i tu backend es Spring Boot, activa el perfil develop
-              value: "develop"
+          envFrom:                                  # envFrom te conviene si quieres inyectar todo el secret completo y tus keys ya tienen nombres correctos para la app
+            - secretRef:
+                name: api-demo-client-sbif-secret
           resources:                                # Los recursos permiten declarar consumo esperado y máximo de CPU/memoria. requests ayuda al scheduler a ubicar el Pod, y limits impone topes de consumo.
             requests:
               cpu: "100m"                           # 0.1 CPU garantizada.
