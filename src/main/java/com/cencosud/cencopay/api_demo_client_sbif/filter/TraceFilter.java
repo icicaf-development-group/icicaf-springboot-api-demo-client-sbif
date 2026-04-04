@@ -79,7 +79,9 @@ public class TraceFilter extends OncePerRequestFilter {
             throw e;
         } finally {
             span.end();
-            MDC.clear();
+            MDC.remove("traceId");
+            MDC.remove("spanId");
+            //MDC.clear();
         }
     }
 }

@@ -11,6 +11,8 @@ spring:
   threads:
     virtual:
       enabled: true  # virtual threads para toda la app
+  cache:
+    type: caffeine
 
   # Hacemos lo mismo con el Bean CacheConfig.java, si se activa aquí se pisa por el Bean que tenemos puede estar
   #cache:

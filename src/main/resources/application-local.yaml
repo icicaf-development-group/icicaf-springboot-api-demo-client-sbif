@@ -1,19 +1,28 @@
 server:
   port: 8081
+  error:
+    include-message: always
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
 
 logging:
   level:
     root: DEBUG
+    #com.cencosud: DEBUG  # Solo tu paquete
     org.apache.catalina.session: OFF
     org.springframework.cache: TRACE # para rastrear cache
     org.springframework.web.client: DEBUG  # Logs detallados RestClient
     io.micrometer: DEBUG
+    io.opentelemetry: DEBUG
+    io.opentelemetry.sdk: DEBUG
+    org.apache.coyote.http11.Http11Processor: WARN # ← Elimina EOF
 
 management:
   endpoints:
     web:
       exposure:
-        include: "*"  # TODO expuesto local (health, metrics, info, httptrace, mappings, etc)
+        include: health,info,caches,metrics,prometheus  # TODO expuesto local (health, metrics, info, httptrace, mappings, etc)
   endpoint:
     health:
       show-details: always
