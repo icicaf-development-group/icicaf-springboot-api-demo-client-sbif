@@ -5,22 +5,28 @@ logging:
   level:
     root: DEBUG
     org.apache.catalina.session: OFF
+    org.springframework.web.client: DEBUG  # Logs detallados RestClient
+    io.micrometer: DEBUG
 
 management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"  # TODO expuesto local (health, metrics, info, httptrace, mappings, etc)
   endpoint:
     health:
       show-details: always
+    env:
+      enabled: true  # ⭐ HABILITA ENV explícitamente
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true  # ⭐ Habilita /actuator/prometheus
+
   tracing:
     sampling:
       probability: 1.0
+
   otlp:
     tracing:
       endpoint: http://localhost:4318/v1/traces
-
-app-config:
-  cmf:
-    sbif:
-      base-url: ${CMF_SBIF_BASE_URL}
-      context-path: /api-sbifv3/recursos_api
-      end-point-uf: /uf
-      api-key: ${CMF_SBIF_API_KEY}
