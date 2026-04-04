@@ -19,6 +19,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Configurar PATH para Docker
+        run: |
+          $dockerPath = "C:\Program Files\Docker\Docker\resources\bin"
+          $env:PATH = "$dockerPath;$env:PATH"
+          echo "$dockerPath" >> $env:GITHUB_PATH
+      
       - name: Definir variables
         run: |
           $appName = $env:GITHUB_REPOSITORY -replace '.*/', '' -replace '[A-Z]', { $_.Value.ToLower() } -replace '_', '-'
