@@ -1,13 +1,10 @@
 spring:
   application:
     name: api-demo-client-sbif
-  output:
-    ansi:
-      enabled: always
   jackson:
     property-naming-strategy: SNAKE_CASE
   profiles:
-    active: local  # perfil por defecto al correr en tu máquina
+    active: develop  # perfil por defecto al correr en tu máquina
   threads:
     virtual:
       enabled: true  # virtual threads para toda la app
