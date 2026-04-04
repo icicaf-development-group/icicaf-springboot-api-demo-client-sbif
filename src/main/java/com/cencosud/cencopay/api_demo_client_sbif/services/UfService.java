@@ -1,8 +1,8 @@
 package com.cencosud.cencopay.api_demo_client_sbif.services;
 
-import com.cencosud.cencopay.api_demo_client_sbif.dto.UfTodayResponse;
+import com.cencosud.cencopay.api_demo_client_sbif.dto.UfResponse;
 
 public interface UfService {
-    UfTodayResponse getUfToday();
-    UfTodayResponse getUfDayToYear(String year, String month, String day);
+    UfResponse getUfToday();
+    UfResponse getUfDayToYear(String year, String month, String day);
 }
