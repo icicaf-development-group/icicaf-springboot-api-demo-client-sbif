@@ -1,11 +1,5 @@
 server:
-  port: 8080
-
-spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/postgres
-    username: postgres
-    password: postgres
+  port: 8081
 
 logging:
   level:
@@ -22,3 +16,11 @@ management:
   otlp:
     tracing:
       endpoint: http://localhost:4318/v1/traces
+
+app-config:
+  cmf:
+    sbif:
+      base-url: ${CMF_SBIF_BASE_URL}
+      context-path: /api-sbifv3/recursos_api
+      end-point-uf: /uf
+      api-key: ${CMF_SBIF_API_KEY}

@@ -1,4 +1,4 @@
-package com.cencosud.cencopay.api_template_demo.config;
+package com.cencosud.cencopay.api_demo_client_sbif.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
@@ -13,11 +13,11 @@ public class OpenApiConfig {
     public OpenAPI openAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("API Template Demo")
-                        .description("API REST de CencoPay - template base")
+                        .title("API Demo Client SBIF")
+                        .description("API REST DEMO")
                         .version("1.0.0")
                         .contact(new Contact()
-                                .name("CencoPay Migration Team")
-                                .email("cencopay@cencosud.com")));
+                                .name("ICICAF Team")
+                                .email("admin@icicaf.cl")));
     }
 }

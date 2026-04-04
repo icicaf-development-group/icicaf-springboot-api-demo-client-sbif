@@ -1,13 +1,13 @@
-package com.cencosud.cencopay.api_template_demo;
+package com.cencosud.cencopay.api_demo_client_sbif;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class ApiTemplateDemoApplication {
+public class ApiDemoClientSbifApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(ApiTemplateDemoApplication.class, args);
+		SpringApplication.run(ApiDemoClientSbifApplication.class, args);
 	}
 
 }

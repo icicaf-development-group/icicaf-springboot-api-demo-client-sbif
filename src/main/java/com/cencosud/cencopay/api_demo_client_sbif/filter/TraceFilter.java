@@ -1,4 +1,4 @@
-package com.cencosud.cencopay.api_template_demo.filter;
+package com.cencosud.cencopay.api_demo_client_sbif.filter;
 
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.trace.Span;
@@ -50,7 +50,7 @@ public class TraceFilter extends OncePerRequestFilter {
                 .getTextMapPropagator()
                 .extract(Context.current(), request, GETTER);
 
-        Tracer tracer = openTelemetry.getTracer("api-template-demo");
+        Tracer tracer = openTelemetry.getTracer("api-demo-client-sbif");
 
         Span span = tracer.spanBuilder(request.getMethod() + " " + request.getRequestURI())
                 .setParent(parentContext)

@@ -1,6 +1,6 @@
 spring:
   application:
-    name: api-template-demo
+    name: api-demo-client-sbif
   output:
     ansi:
       enabled: always
@@ -14,7 +14,7 @@ spring:
 
 server:
   servlet:
-    context-path: /api-template-demo
+    context-path: /api-demo-client-sbif
 
 springdoc:
   swagger-ui:

@@ -1,4 +1,4 @@
-package com.cencosud.cencopay.api_template_demo.config;
+package com.cencosud.cencopay.api_demo_client_sbif.config;
 
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.common.AttributeKey;
@@ -21,7 +21,7 @@ public class OpenTelemetryConfig {
     @Value("${management.otlp.tracing.endpoint:http://localhost:4318/v1/traces}")
     private String otlpEndpoint;
 
-    @Value("${spring.application.name:api-template-demo}")
+    @Value("${spring.application.name:api-demo-client-sbif}")
     private String serviceName;
 
     @Bean

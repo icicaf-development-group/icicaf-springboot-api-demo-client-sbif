@@ -1,4 +1,4 @@
-package com.cencosud.cencopay.api_template_demo.config;
+package com.cencosud.cencopay.api_demo_client_sbif.config;
 
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.context.Context;

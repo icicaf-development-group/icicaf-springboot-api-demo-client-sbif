@@ -1,12 +1,6 @@
 server:
   port: 8080
 
-spring:
-  datasource:
-    url: jdbc:postgresql://prod-db-server:5432/cencopay_prod
-    username: ${DB_USERNAME}   # viene de variable de entorno
-    password: ${DB_PASSWORD}   # viene de variable de entorno
-
 logging:
   level:
     root: WARN

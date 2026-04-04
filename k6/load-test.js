@@ -15,7 +15,7 @@ export const options = {
 };
 
 
-const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080/api-template-demo';
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080/api-demo-client-sbif';
 
 export default function () {
   const res = http.get(`${BASE_URL}/api/hello`);

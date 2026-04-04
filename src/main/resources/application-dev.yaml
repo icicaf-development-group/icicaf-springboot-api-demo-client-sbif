@@ -1,12 +1,6 @@
 server:
   port: 8080
 
-spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/cencopay_dev
-    username: dev_user
-    password: dev_pass
-
 logging:
   level:
     root: DEBUG

@@ -35,3 +35,10 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### otros ###
+.env
+local-env.json
+dev-env.json
+qa-env.json
+prod-env.json
