@@ -1,0 +1,84 @@
+apiVersion: apps/v1                                 # Versión de la API que usas
+kind: Deployment                                    # Tipo de recurso (Deployment, Service, Pod, etc.)
+metadata:                                           # Metadatos del recurso
+  name: mi-app-develop                              # Nombre único del recurso
+  namespace: develop                                # Namespace donde se despliega (opcional, default es "default")
+  labels:                                           # El selector indica qué Pods pertenecen a este Deployment y debe coincidir con las labels del template. Si no coinciden, el Deployment no administrará correctamente sus Pods.
+    app.kubernetes.io/name: mi-app
+    app.kubernetes.io/instance: mi-app-develop
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/part-of: mi-proyecto
+    app.kubernetes.io/managed-by: github-actions
+    app.kubernetes.io/environment: develop
+spec:                                               # Especificación: aquí defines el "ajuste" del recurso
+  replicas: 1                                       # Número de pods idénticos que Kubernetes debe mantener corriendo.
+  revisionHistoryLimit: 3                           # guarda un historial corto de revisiones para rollback sin acumular demasiados ReplicaSets.
+  selector:                                         # El selector indica qué Pods pertenecen a este Deployment y debe coincidir con las labels del template. Si no coinciden, el Deployment no administrará correctamente sus Pods.
+    matchLabels:
+      app.kubernetes.io/name: mi-app
+      app.kubernetes.io/instance: mi-app-develop
+      app.kubernetes.io/environment: develop
+  strategy:                                         # La estrategia define cómo se actualiza la aplicación cuando cambias imagen o configuración. RollingUpdate es la estrategia típica para despliegues sin cortar completamente el servicio.
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0                             # no deja pods caídos durante la actualización.
+      maxSurge: 1                                   # puede crear un pod extra temporalmente mientras reemplaza el anterior.
+  template:
+    metadata:                                       # es la definición del Pod que el Deployment va a clonar. Cada cambio dentro de template genera una nueva revisión del Deployment.
+      labels:
+        app.kubernetes.io/name: mi-app
+        app.kubernetes.io/instance: mi-app-develop
+        app.kubernetes.io/component: backend
+        app.kubernetes.io/part-of: mi-proyecto
+        app.kubernetes.io/environment: develop
+    spec:                                           # defines cómo se ejecuta el Pod, incluyendo containers y parámetros operacionales.
+      terminationGracePeriodSeconds: 30             # le da hasta 30 segundos al contenedor para apagarse ordenadamente antes de ser terminado a la fuerza.
+      containers:                                   # declara los contenedores del Pod. En un caso simple hay uno solo
+        - name: APP_NAME_PLACEHOLDER
+          image: IMAGE_PLACEHOLDER              # nombre interno del contenedor.
+          imagePullPolicy: IfNotPresent             # si la imagen ya existe en el nodo, no la vuelve a descargar. Esto calza muy bien con Minikube cuando cargas la imagen localmente.
+          ports:                                    # Los puertos documentan qué puerto expone el contenedor y permiten referenciarlo por nombre en probes o Services
+            - name: http
+              containerPort: 8080                   # puerto interno del contenedor.
+              protocol: TCP                         # protocolo usado.
+          env:                                      # env permite inyectar configuración directamente en el contenedor. Kubernetes soporta variables directas y también importadas desde ConfigMaps o Secrets.
+            - name: APP_ENV                         # variable propia para identificar ambiente.
+              value: "develop"
+            - name: TZ                              # zona horaria.
+              value: "America/Santiago"
+            - name: SERVER_PORT                     # puerto de arranque, si tu app lo usa.
+              value: "8080"
+            - name: SPRING_PROFILES_ACTIVE          # i tu backend es Spring Boot, activa el perfil develop
+              value: "develop"
+          resources:                                # Los recursos permiten declarar consumo esperado y máximo de CPU/memoria. requests ayuda al scheduler a ubicar el Pod, y limits impone topes de consumo.
+            requests:
+              cpu: "100m"                           # 0.1 CPU garantizada.
+              memory: "256Mi"                       # memoria reservada.
+            limits:
+              cpu: "500m"                           # hasta 0.5 CPU
+              memory: "512Mi"                       # máximo permitido.
+          startupProbe:                             # Las probes permiten a Kubernetes evaluar salud y disponibilidad del contenedor. Hay tres principales: startupProbe, readinessProbe y livenessProbe.
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 10                 # Espera 10 segundos antes del primer chequeo.
+            periodSeconds: 5                        # Revisa cada 5 segundos.
+            timeoutSeconds: 2
+            failureThreshold: 12                    # Si falla 12 veces seguidas, considera que el arranque falló.
+          readinessProbe:                           # Indica si el Pod está listo para recibir tráfico; si falla, el Pod sigue vivo pero sale del balanceo del Service.
+            httpGet:
+              path: /actuator/health/readiness      # Esto se usa para que Kubernetes no envíe tráfico a una app que aún está iniciando o que temporalmente no está lista
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            successThreshold: 1
+            failureThreshold: 3
+          livenessProbe:                            # Indica si el proceso sigue sano; si falla repetidamente, Kubernetes reinicia el contenedor.
+            httpGet:
+              path: /actuator/health/liveness       # Esto ayuda cuando la app queda colgada o deja de responder. Kubernetes puede recuperarla reiniciando el contenedor
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3

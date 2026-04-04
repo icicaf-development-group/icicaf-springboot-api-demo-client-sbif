@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap                 # Si tu app tiene configuración como, usuario API keys,tokens, entonces necesitas un Secret, no un ConfigMap. Las credenciales no deberían quedar hardcodeadas en el Deployment.  Luego lo consumes desde el Deployment con envFrom o env.valueFrom
+metadata:
+  name: mi-app-config
+  namespace: develop
+data:
+  APP_ENV: "develop"
+  SERVER_PORT: "8080"
+  LOG_LEVEL: "INFO"

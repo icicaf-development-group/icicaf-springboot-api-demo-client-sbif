@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service                                           #  Exponer la app dentro o fuera del clúster. En Kubernetes, el Service es el recurso que te da una IP estable y enruta tráfico a los Pods mediante labels/selectors.
+metadata:
+  name: mi-app-develop
+  namespace: develop
+  labels:
+    app.kubernetes.io/name: mi-app
+    app.kubernetes.io/instance: mi-app-develop
+    app.kubernetes.io/environment: develop
+spec:
+  selector:
+    app.kubernetes.io/name: mi-app
+    app.kubernetes.io/instance: mi-app-develop
+    app.kubernetes.io/environment: develop
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+  type: NodePort
