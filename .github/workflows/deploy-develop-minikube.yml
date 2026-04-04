@@ -24,7 +24,12 @@ jobs:
           $dockerPath = "C:\Program Files\Docker\Docker\resources\bin"
           $env:PATH = "$dockerPath;$env:PATH"
           echo "$dockerPath" >> $env:GITHUB_PATH
-      
+          
+      - name: Configurar kubeconfig
+        run: |
+          $kubeconfigPath = "$env:USERPROFILE\.kube\config"
+          echo "KUBECONFIG=$kubeconfigPath" >> $env:GITHUB_ENV
+          
       - name: Definir variables
         run: |
           $appName = $env:GITHUB_REPOSITORY -replace '.*/', '' -replace '[A-Z]', { $_.Value.ToLower() } -replace '_', '-'
