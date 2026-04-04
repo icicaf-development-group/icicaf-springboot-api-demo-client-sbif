@@ -11,16 +11,20 @@ jobs:
     environment:
       name: develop
 
+    defaults:
+      run:
+        shell: pwsh
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Definir variables
         run: |
-          APP_NAME=$(echo "${{ github.event.repository.name }}" | tr '[:upper:]' '[:lower:]' | tr '_' '-')
-          echo "APP_NAME=$APP_NAME" >> $GITHUB_ENV
-          echo "IMAGE_TAG=develop-${{ github.sha }}" >> $GITHUB_ENV
-          echo "NAMESPACE=develop" >> $GITHUB_ENV
+          $appName = $env:GITHUB_REPOSITORY -replace '.*/', '' -replace '[A-Z]', { $_.Value.ToLower() } -replace '_', '-'
+          "APP_NAME=$appName" >> $env:GITHUB_ENV
+          "IMAGE_TAG=develop-$($env:GITHUB_SHA)" >> $env:GITHUB_ENV
+          "NAMESPACE=develop" >> $env:GITHUB_ENV
 
       - name: Verificar herramientas
         run: |
@@ -35,30 +39,34 @@ jobs:
 
       - name: Crear namespace si no existe
         run: |
-          kubectl get ns ${NAMESPACE} || kubectl create ns ${NAMESPACE}
+          $nsExists = kubectl get ns $env:NAMESPACE --ignore-not-found
+          if (-not $nsExists) {
+            kubectl create ns $env:NAMESPACE
+          }
 
       - name: Build imagen
-        run: |
-          docker build -t ${APP_NAME}:${IMAGE_TAG} .
+       run: |
+          docker build -t "$($env:APP_NAME):$($env:IMAGE_TAG)" .
 
       - name: Cargar imagen en minikube
         run: |
-          minikube image load ${APP_NAME}:${IMAGE_TAG}
+          minikube image load "$($env:APP_NAME):$($env:IMAGE_TAG)"
 
       - name: Aplicar service
         run: |
-          kubectl apply -f k8s/service.yml -n ${NAMESPACE}
+          kubectl apply -f k8s/service.yml -n $env:NAMESPACE
 
       - name: Aplicar deployment
         run: |
-          sed -e "s|APP_NAME_PLACEHOLDER|${APP_NAME}|g" \
-              -e "s|IMAGE_PLACEHOLDER|${APP_NAME}:${IMAGE_TAG}|g" \
-              k8s/deployment.yml | kubectl apply -n ${NAMESPACE} -f -
+          $deployment = Get-Content k8s/deployment.yml -Raw
+          $deployment = $deployment -replace 'APP_NAME_PLACEHOLDER', $env:APP_NAME
+          $deployment = $deployment -replace 'IMAGE_PLACEHOLDER', "$($env:APP_NAME):$($env:IMAGE_TAG)"
+          $deployment | kubectl apply -n $env:NAMESPACE -f -
 
       - name: Esperar rollout
         run: |
-          kubectl rollout status deployment/${APP_NAME} -n ${NAMESPACE} --timeout=180s
+          kubectl rollout status "deployment/$($env:APP_NAME)" -n $env:NAMESPACE --timeout=180s
 
       - name: Ver recursos
         run: |
-          kubectl get all -n ${NAMESPACE}
+          kubectl get all -n $env:NAMESPACE
