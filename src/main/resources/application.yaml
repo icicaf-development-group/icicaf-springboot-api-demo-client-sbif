@@ -12,6 +12,13 @@ spring:
     virtual:
       enabled: true  # virtual threads para toda la app
 
+  # Hacemos lo mismo con el Bean CacheConfig.java, si se activa aquí se pisa por el Bean que tenemos puede estar
+  #cache:
+  #  type: caffeine
+  #  cache-names: uf
+  #  caffeine:
+  #    spec: maximumSize=100,expireAfterWrite=1h # máximo 1000 entradas y expira después de 1 hora, ejemplos: 5m 5 minutos
+
 server:
   servlet:
     context-path: /api-demo-client-sbif

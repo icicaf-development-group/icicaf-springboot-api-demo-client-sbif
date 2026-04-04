@@ -57,4 +57,26 @@ public class CmfSbifClient {
             throw new RuntimeException("Error al parsear respuesta CMF", e);
         }
     }
+
+    public CmfUfResponse getUfDayToYear(String year, String month, String day) {
+        // ⭐ MÉTRICA AUTOMÁTICA: http.client.requests (Actuator mide TODO)
+        var endPointUfDayToYear = "/"+year+"/"+month+"/dias/"+day;
+
+        var uri = UriComponentsBuilder.fromUriString(baseUrl + contextPath + endPointUf + endPointUfDayToYear)
+                .queryParam("apikey", apiKey)
+                .queryParam("formato", "json")
+                .build()
+                .toUri();
+
+        var json = restClient.get()
+                .uri(uri)
+                .retrieve()
+                .body(String.class);
+
+        try {
+            return OBJECT_MAPPER.readValue(json, CmfUfResponse.class);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al parsear respuesta CMF", e);
+        }
+    }
 }
