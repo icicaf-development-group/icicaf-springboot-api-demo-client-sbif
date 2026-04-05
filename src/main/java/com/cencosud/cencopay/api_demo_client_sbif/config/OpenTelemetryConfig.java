@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenTelemetryConfig {
 
-    @Value("${management.otlp.tracing.endpoint:http://localhost:4318/v1/traces}")
+    @Value("${management.otlp.tracing.endpoint}")
     private String otlpEndpoint;
 
     @Value("${spring.application.name:api-demo-client-sbif}")

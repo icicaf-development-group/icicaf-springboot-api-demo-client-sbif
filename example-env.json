@@ -1,4 +1,5 @@
 {
   "CMF_SBIF_API_KEY": "",
-  "CMF_SBIF_BASE_URL": ""
+  "CMF_SBIF_BASE_URL": "",
+  "OTEL_EXPORTER_OTLP_ENDPOINT": ""
 }
