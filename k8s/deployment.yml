@@ -22,8 +22,8 @@ spec:                                               # Especificación: aquí def
   strategy:                                         # La estrategia define cómo se actualiza la aplicación cuando cambias imagen o configuración. RollingUpdate es la estrategia típica para despliegues sin cortar completamente el servicio.
     type: RollingUpdate
     rollingUpdate:
-      maxUnavailable: 0                             # no deja pods caídos durante la actualización.
-      maxSurge: 1                                   # puede crear un pod extra temporalmente mientras reemplaza el anterior.
+      maxUnavailable: 1                            # 0 no deja pods caídos durante la actualización. # 1 permite que el Pod viejo caiga antes de que el nuevo
+      maxSurge: 0                                   # | puede crear un pod extra temporalmente mientras reemplaza el anterior. # 0 no crea Pods extra, solo reemplaza
   template:
     metadata:                                       # es la definición del Pod que el Deployment va a clonar. Cada cambio dentro de template genera una nueva revisión del Deployment.
       labels:
