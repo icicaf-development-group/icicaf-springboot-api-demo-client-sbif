@@ -55,7 +55,7 @@ spec:                                               # Especificación: aquí def
               memory: "512Mi"                       # máximo permitido.
           startupProbe:                             # Las probes permiten a Kubernetes evaluar salud y disponibilidad del contenedor. Hay tres principales: startupProbe, readinessProbe y livenessProbe.
             httpGet:
-              path: /actuator/health
+              path: /api-demo-client-sbif/actuator/health
               port: http
             initialDelaySeconds: 10                 # Espera 10 segundos antes del primer chequeo.
             periodSeconds: 5                        # Revisa cada 5 segundos.
@@ -63,7 +63,7 @@ spec:                                               # Especificación: aquí def
             failureThreshold: 12                    # Si falla 12 veces seguidas, considera que el arranque falló.
           readinessProbe:                           # Indica si el Pod está listo para recibir tráfico; si falla, el Pod sigue vivo pero sale del balanceo del Service.
             httpGet:
-              path: /actuator/health/readiness      # Esto se usa para que Kubernetes no envíe tráfico a una app que aún está iniciando o que temporalmente no está lista
+              path: /api-demo-client-sbif/actuator/health/readiness      # Esto se usa para que Kubernetes no envíe tráfico a una app que aún está iniciando o que temporalmente no está lista
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
@@ -72,7 +72,7 @@ spec:                                               # Especificación: aquí def
             failureThreshold: 3
           livenessProbe:                            # Indica si el proceso sigue sano; si falla repetidamente, Kubernetes reinicia el contenedor.
             httpGet:
-              path: /actuator/health/liveness       # Esto ayuda cuando la app queda colgada o deja de responder. Kubernetes puede recuperarla reiniciando el contenedor
+              path: /api-demo-client-sbif/actuator/health/liveness       # Esto ayuda cuando la app queda colgada o deja de responder. Kubernetes puede recuperarla reiniciando el contenedor
               port: http
             initialDelaySeconds: 20
             periodSeconds: 20
