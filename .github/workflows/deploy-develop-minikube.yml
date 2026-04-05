@@ -1,4 +1,4 @@
-name: Deploy Develop to Minikube
+name: Manual Deploy to Minikube DEVELOP
 
 on:
   push:
