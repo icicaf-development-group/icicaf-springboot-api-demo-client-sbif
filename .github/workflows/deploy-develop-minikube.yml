@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - develop
+  workflow_dispatch:  # Botón manual "Run workflow"
 
 jobs:
   deploy:
