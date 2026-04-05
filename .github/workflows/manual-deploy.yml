@@ -1,7 +1,7 @@
 name: Manual Deploy to Minikube DEVELOP
 
 on:
-  workflow_dispatch:  # Solo manual
+  workflow_dispatch:
 
 jobs:
   trigger:
@@ -14,6 +14,6 @@ jobs:
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              workflow_id: 'deploy-develop-minikube.yml',  # nombre de tu archivo actual
+              workflow_id: 'deploy-develop-minikube.yml',
               ref: 'develop'
             })
