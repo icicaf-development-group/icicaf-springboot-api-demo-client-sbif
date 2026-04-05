@@ -14,6 +14,6 @@ jobs:
             github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              workflow_id: 'deploy-develop.yml',
+              workflow_id: 'deploy-develop-minikube.yml',  # nombre de tu archivo actual
               ref: 'develop'
             })
