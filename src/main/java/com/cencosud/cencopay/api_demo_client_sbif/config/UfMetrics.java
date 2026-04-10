@@ -28,4 +28,8 @@ public class UfMetrics {
     public Timer.Sample startTimer() {
         return Timer.start(registry);
     }
+
+    public void stopTimer(Timer.Sample sample) {
+        sample.stop(ufTimer);
+    }
 }

@@ -1,6 +1,6 @@
 package com.cencosud.cencopay.api_demo_client_sbif.client;
 
-import io.micrometer.core.instrument.MeterRegistry;
+import com.cencosud.cencopay.api_demo_client_sbif.config.UfMetrics;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,8 +29,8 @@ class CmfSbifClientTest {
     @Mock
     private RestClient.ResponseSpec responseSpec;
 
-    private final MeterRegistry meterRegistry = new SimpleMeterRegistry();
-
+    private SimpleMeterRegistry meterRegistry;
+    private UfMetrics ufMetrics;
     private CmfSbifClient cmfSbifClient;
 
     private static final String VALID_UF_JSON = """
@@ -46,9 +46,11 @@ class CmfSbifClientTest {
 
     @BeforeEach
     void setUp() {
+        meterRegistry = new SimpleMeterRegistry();
+        ufMetrics = new UfMetrics(meterRegistry);
         cmfSbifClient = new CmfSbifClient(
                 restClient,
-                meterRegistry,
+                ufMetrics,
                 "http://test.cmf.cl",
                 "/api-sbifv3/recursos_api",
                 "/uf",
@@ -68,6 +70,20 @@ class CmfSbifClientTest {
         assertThat(result.ufs()).hasSize(1);
         assertThat(result.ufs().getFirst().valor()).isEqualTo("38.000,00");
         assertThat(result.ufs().getFirst().fecha()).isEqualTo("2026-04-09");
+    }
+
+    @Test
+    void getUfToday_incrementsCallCounterAndRecordsDuration() {
+        when(restClient.get()).thenReturn(requestHeadersUriSpec);
+        when(requestHeadersUriSpec.uri(any(URI.class))).thenReturn(requestHeadersUriSpec);
+        when(requestHeadersUriSpec.retrieve()).thenReturn(responseSpec);
+        when(responseSpec.body(String.class)).thenReturn(VALID_UF_JSON);
+
+        cmfSbifClient.getUfToday();
+        cmfSbifClient.getUfToday();
+
+        assertThat(meterRegistry.find("uf.api.calls").counter().count()).isEqualTo(2.0);
+        assertThat(meterRegistry.find("uf.api.duration").timer().count()).isEqualTo(2);
     }
 
     @Test
@@ -96,7 +112,31 @@ class CmfSbifClientTest {
     }
 
     @Test
-    void getUfToday_whenInvalidJson_throwsRuntimeException() {
+    void getUfDayToYear_incrementsCallCounterAndRecordsDuration() {
+        var json = """
+                {
+                  "UFs": [
+                    {
+                      "Valor": "37.500,00",
+                      "Fecha": "2026-01-15"
+                    }
+                  ]
+                }
+                """;
+
+        when(restClient.get()).thenReturn(requestHeadersUriSpec);
+        when(requestHeadersUriSpec.uri(any(URI.class))).thenReturn(requestHeadersUriSpec);
+        when(requestHeadersUriSpec.retrieve()).thenReturn(responseSpec);
+        when(responseSpec.body(String.class)).thenReturn(json);
+
+        cmfSbifClient.getUfDayToYear("2026", "01", "15");
+
+        assertThat(meterRegistry.find("uf.api.calls").counter().count()).isEqualTo(1.0);
+        assertThat(meterRegistry.find("uf.api.duration").timer().count()).isEqualTo(1);
+    }
+
+    @Test
+    void getUfToday_whenInvalidJson_throwsRuntimeExceptionAndStillRecordsMetrics() {
         when(restClient.get()).thenReturn(requestHeadersUriSpec);
         when(requestHeadersUriSpec.uri(any(URI.class))).thenReturn(requestHeadersUriSpec);
         when(requestHeadersUriSpec.retrieve()).thenReturn(responseSpec);
@@ -105,6 +145,9 @@ class CmfSbifClientTest {
         assertThatThrownBy(() -> cmfSbifClient.getUfToday())
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("Error al parsear respuesta CMF");
+
+        assertThat(meterRegistry.find("uf.api.calls").counter().count()).isEqualTo(1.0);
+        assertThat(meterRegistry.find("uf.api.duration").timer().count()).isEqualTo(1);
     }
 
     @Test
