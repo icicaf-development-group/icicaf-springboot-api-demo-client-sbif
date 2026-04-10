@@ -11,4 +11,5 @@ public record CmfUfResponse(
             @JsonProperty("Valor") String valor,
             @JsonProperty("Fecha") String fecha
     ) {}
+
 }

@@ -51,4 +51,5 @@ app-config:
       base-url: ${CMF_SBIF_BASE_URL}
       context-path: /api-sbifv3/recursos_api
       end-point-uf: /uf
+      end-point-utm: /utm
       api-key: ${CMF_SBIF_API_KEY}

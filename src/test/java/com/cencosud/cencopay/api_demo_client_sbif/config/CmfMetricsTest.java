@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class UfMetricsTest {
+class CmfMetricsTest {
 
     private SimpleMeterRegistry registry;
     private UfMetrics ufMetrics;
@@ -21,8 +21,8 @@ class UfMetricsTest {
 
     @Test
     void recordCall_incrementsUfApiCallsCounter() {
-        ufMetrics.recordCall();
-        ufMetrics.recordCall();
+        ufMetrics.recordCall("UF");
+        ufMetrics.recordCall("UF");
 
         Counter counter = registry.find("uf.api.calls").counter();
         assertThat(counter).isNotNull();

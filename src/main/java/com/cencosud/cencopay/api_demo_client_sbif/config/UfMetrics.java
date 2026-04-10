@@ -7,29 +7,33 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class UfMetrics {
+
     private final MeterRegistry registry;
-    private final Counter ufCalls;
-    private final Timer ufTimer;
 
     public UfMetrics(MeterRegistry registry) {
         this.registry = registry;
-        this.ufCalls = Counter.builder("uf.api.calls")
-                .description("Llamadas totales API CMF UF")
-                .register(registry);
-        this.ufTimer = Timer.builder("uf.api.duration")
-                .description("Tiempo respuesta CMF UF")
-                .register(registry);
     }
 
-    public void recordCall() {
-        ufCalls.increment();
+    public void recordCall(String type) {
+        Counter.builder("cmf.api.calls")
+                .description("Llamadas totales API CMF")
+                .tag("type", type)
+                .register(registry)
+                .increment();
     }
 
     public Timer.Sample startTimer() {
         return Timer.start(registry);
     }
 
-    public void stopTimer(Timer.Sample sample) {
-        sample.stop(ufTimer);
+    public void stopTimer(Timer.Sample sample, String type) {
+        Timer.builder("cmf.api.duration")
+                .description("Tiempo respuesta API CMF")
+                .tag("type", type)
+                .register(registry);
+
+        sample.stop(
+                registry.timer("cmf.api.duration", "type", type)
+        );
     }
 }
