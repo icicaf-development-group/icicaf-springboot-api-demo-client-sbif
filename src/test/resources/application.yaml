@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: api-demo-client-sbif
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  servlet:
+    context-path: /api-demo-client-sbif
+
+rest-client:
+  connect-timeout: 5s
+  read-timeout: 10s
+
+management:
+  otlp:
+    tracing:
+      endpoint: http://localhost:4318/v1/traces
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app-config:
+  cmf:
+    sbif:
+      base-url: http://test.cmf.cl
+      context-path: /api-sbifv3/recursos_api
+      end-point-uf: /uf
+      api-key: test-api-key
