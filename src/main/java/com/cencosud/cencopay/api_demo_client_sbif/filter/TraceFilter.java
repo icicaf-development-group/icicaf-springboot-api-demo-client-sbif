@@ -13,6 +13,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -22,6 +24,8 @@ import java.util.Collections;
 
 @Component
 public class TraceFilter extends OncePerRequestFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(TraceFilter.class);
 
     private static final TextMapGetter<HttpServletRequest> GETTER = new TextMapGetter<>() {
         @Override
@@ -71,17 +75,24 @@ public class TraceFilter extends OncePerRequestFilter {
             // Alias conveniente para búsqueda en logs
             response.setHeader("X-Trace-Id", traceId);
 
+            long start = System.currentTimeMillis();
+            log.debug("--> {} {}", request.getMethod(), request.getRequestURI());
+
             filterChain.doFilter(request, response);
+
+            log.debug("<-- {} {} | status={} | {}ms",
+                    request.getMethod(), request.getRequestURI(),
+                    response.getStatus(), System.currentTimeMillis() - start);
 
         } catch (Exception e) {
             span.recordException(e);
             span.setStatus(StatusCode.ERROR, e.getMessage());
+            log.error("<-- {} {} | ERROR: {}", request.getMethod(), request.getRequestURI(), e.getMessage());
             throw e;
         } finally {
             span.end();
             MDC.remove("traceId");
             MDC.remove("spanId");
-            //MDC.clear();
         }
     }
 }

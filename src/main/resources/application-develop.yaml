@@ -4,6 +4,9 @@ server:
 logging:
   level:
     root: INFO
+    com.cencosud.cencopay: DEBUG
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %highlight(%-5level) [%X{traceId:-no-trace}] [%thread] %cyan(%logger{36}) - %msg%n"
 
 management:
   endpoint:
