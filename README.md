@@ -19,7 +19,8 @@ Cliente REST que consume la API de la Comisión para el Mercado Financiero (CMF/
 11. [Arquitectura de observabilidad](#arquitectura-de-observabilidad)
 12. [Docker](#docker)
 13. [Pruebas de carga K6](#pruebas-de-carga-k6)
-14. [Cómo correr el proyecto](#cómo-correr-el-proyecto)
+14. [Pruebas unitarias](#pruebas-unitarias)
+15. [Cómo correr el proyecto](#cómo-correr-el-proyecto)
 
 ---
 
@@ -77,7 +78,13 @@ api-demo-client-sbif/
 │   │       ├── application-qa.yaml                      # Perfil qa
 │   │       └── application-prod.yaml                    # Perfil producción
 │   └── test/
-│       └── java/.../ApiDemoClientSbifApplicationTests.java
+│       ├── java/.../
+│       │   ├── ApiDemoClientSbifApplicationTests.java       # Context load test
+│       │   ├── client/CmfSbifClientTest.java                # Tests del HTTP client
+│       │   ├── config/UfMetricsTest.java                    # Tests de métricas Micrometer
+│       │   ├── controller/UfControllerTest.java             # Tests de endpoints REST (MockMvc)
+│       │   └── services/UfServiceImplTest.java              # Tests del servicio
+│       └── resources/application.yaml                       # Config de test (stubs)
 ├── docker/
 │   └── otel-collector.yaml                              # Config del OTel Collector
 ├── k6/
@@ -399,6 +406,69 @@ k6 run k6/load-test.js
 # Contra otro ambiente
 k6 run -e BASE_URL=http://mi-servidor:8080/api-demo-client-sbif k6/load-test.js
 ```
+
+---
+
+## Pruebas unitarias
+
+### Stack de testing
+
+| Herramienta | Rol |
+|---|---|
+| JUnit Jupiter | Ejecutar los tests (`@Test`, `@ExtendWith`) |
+| Mockito | Crear mocks (`@Mock`, `@InjectMocks`, `@MockitoBean`) |
+| MockMvc | Simular requests HTTP al controlador sin levantar servidor |
+| JaCoCo | Medir cobertura de código y generar reportes |
+
+> JUnit Jupiter y Mockito vienen incluidos transitivamente en `spring-boot-starter-webmvc-test`.
+
+### Cobertura actual
+
+**85.7% de instrucciones** (objetivo mínimo: 80%)
+
+| Clase | Cobertura |
+|---|---|
+| `UfController` | 100% |
+| `UfServiceImpl` | 100% |
+| `CmfSbifClient` | 100% |
+| `GlobalExceptionHandler` | 100% |
+| `UfMetrics` | 100% |
+| `CacheConfig` | 100% |
+| `OpenApiConfig` | 100% |
+| `TraceFilter` | 86% |
+| `OpenTelemetryConfig` | — (mockeado para evitar conflicto con `buildAndRegisterGlobal()`) |
+
+### Tests por clase
+
+| Clase de test | Tipo | Qué cubre |
+|---|---|---|
+| `UfControllerTest` | `@WebMvcTest` | Endpoints GET, respuestas 200/504/500, params faltantes |
+| `UfServiceImplTest` | Unitario (Mockito) | Mapeo `CmfUfResponse → UfResponse`, selección del primer elemento |
+| `CmfSbifClientTest` | Unitario (Mockito) | Construcción de URI, parseo de JSON, error de parseo |
+| `UfMetricsTest` | Unitario | Registro de métricas, incremento de counter, inicio de timer |
+| `ApiDemoClientSbifApplicationTests` | `@SpringBootTest` | Carga del contexto de Spring |
+
+### Correr los tests
+
+```bash
+# Ejecutar todos los tests
+./gradlew test
+
+# Ejecutar un test específico
+./gradlew test --tests "com.cencosud.cencopay.api_demo_client_sbif.controller.UfControllerTest"
+
+# Verificar que se cumple el umbral del 80%
+./gradlew test jacocoTestCoverageVerification
+```
+
+### Reporte de cobertura
+
+Tras ejecutar `./gradlew test` se generan automáticamente los reportes en:
+
+| Formato | Ruta |
+|---|---|
+| HTML (navegador) | `build/reports/jacoco/test/html/index.html` |
+| XML (CI/CD) | `build/reports/jacoco/test/jacocoTestReport.xml` |
 
 ---
 
