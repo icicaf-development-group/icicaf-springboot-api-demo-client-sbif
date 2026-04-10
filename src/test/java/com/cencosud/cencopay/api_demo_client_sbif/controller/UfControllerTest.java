@@ -14,6 +14,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
 import static org.mockito.Mockito.when;
@@ -69,6 +71,36 @@ class UfControllerTest {
     }
 
     @Test
+    void getUfDayToYear_whenInvalidYear_returns400() throws Exception {
+        mockMvc.perform(get("/api/uf/day-to-year")
+                        .param("year", "26")
+                        .param("month", "01")
+                        .param("day", "15"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    void getUfDayToYear_whenInvalidMonth_returns400() throws Exception {
+        mockMvc.perform(get("/api/uf/day-to-year")
+                        .param("year", "2026")
+                        .param("month", "13")
+                        .param("day", "15"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    void getUfDayToYear_whenInvalidDay_returns400() throws Exception {
+        mockMvc.perform(get("/api/uf/day-to-year")
+                        .param("year", "2026")
+                        .param("month", "01")
+                        .param("day", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
     void getUfToday_whenResourceAccessException_returns504() throws Exception {
         when(ufService.getUfToday()).thenThrow(new ResourceAccessException("timeout"));
 
@@ -80,6 +112,28 @@ class UfControllerTest {
     }
 
     @Test
+    void getUfToday_whenHttpClientErrorException_returns502() throws Exception {
+        when(ufService.getUfToday()).thenThrow(HttpClientErrorException.create(
+                org.springframework.http.HttpStatus.UNAUTHORIZED, "Unauthorized", null, null, null));
+
+        mockMvc.perform(get("/api/uf/today"))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.status").value(502))
+                .andExpect(jsonPath("$.error").value("Bad Gateway"));
+    }
+
+    @Test
+    void getUfToday_whenHttpServerErrorException_returns502() throws Exception {
+        when(ufService.getUfToday()).thenThrow(HttpServerErrorException.create(
+                org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR, "Server Error", null, null, null));
+
+        mockMvc.perform(get("/api/uf/today"))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.status").value(502))
+                .andExpect(jsonPath("$.error").value("Bad Gateway"));
+    }
+
+    @Test
     void getUfToday_whenGenericException_returns500() throws Exception {
         when(ufService.getUfToday()).thenThrow(new RuntimeException("unexpected error"));
 
@@ -88,15 +142,5 @@ class UfControllerTest {
                 .andExpect(jsonPath("$.status").value(500))
                 .andExpect(jsonPath("$.error").value("Internal Server Error"))
                 .andExpect(jsonPath("$.message").value("Error interno del servidor"));
-    }
-
-    @Test
-    void getUfDayToYear_whenMissingParam_returns500() throws Exception {
-        // GlobalExceptionHandler catches MissingServletRequestParameterException as generic Exception → 500
-        mockMvc.perform(get("/api/uf/day-to-year")
-                        .param("year", "2026")
-                        .param("month", "01"))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.status").value(500));
     }
 }

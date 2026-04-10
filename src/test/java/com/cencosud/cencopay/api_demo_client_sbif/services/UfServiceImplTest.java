@@ -9,9 +9,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -54,11 +56,28 @@ class UfServiceImplTest {
     void getUfToday_whenMultipleValues_returnsFirst() {
         var first = new CmfUfResponse.UfValue("38.000,00", "2026-04-09");
         var second = new CmfUfResponse.UfValue("37.999,00", "2026-04-08");
-        var cmfResponse = new CmfUfResponse(List.of(first, second));
-        when(cmfSbifClient.getUfToday()).thenReturn(cmfResponse);
+        when(cmfSbifClient.getUfToday()).thenReturn(new CmfUfResponse(List.of(first, second)));
 
         var result = ufService.getUfToday();
 
         assertThat(result.valor()).isEqualTo("38.000,00");
+    }
+
+    @Test
+    void getUfToday_whenEmptyList_throwsRuntimeException() {
+        when(cmfSbifClient.getUfToday()).thenReturn(new CmfUfResponse(Collections.emptyList()));
+
+        assertThatThrownBy(() -> ufService.getUfToday())
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("CMF no retornó valores de UF");
+    }
+
+    @Test
+    void getUfDayToYear_whenNullList_throwsRuntimeException() {
+        when(cmfSbifClient.getUfDayToYear("2026", "01", "15")).thenReturn(new CmfUfResponse(null));
+
+        assertThatThrownBy(() -> ufService.getUfDayToYear("2026", "01", "15"))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("CMF no retornó valores de UF");
     }
 }

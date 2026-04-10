@@ -9,9 +9,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
+
 @Component
 public class CmfSbifClient {
 
+    // Jackson 2 (com.fasterxml) — CmfUfResponse usa @JsonProperty de Jackson 2.
+    // Spring Boot 4 usa Jackson 3 (tools.jackson), por eso NO se inyecta el ObjectMapper del contexto.
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final RestClient restClient;
@@ -37,47 +41,32 @@ public class CmfSbifClient {
     }
 
     public CmfUfResponse getUfToday() {
-        ufMetrics.recordCall();
-        Timer.Sample sample = ufMetrics.startTimer();
-
         var uri = UriComponentsBuilder.fromUriString(baseUrl + contextPath + endPointUf)
                 .queryParam("apikey", apiKey)
                 .queryParam("formato", "json")
                 .build()
                 .toUri();
-
-        var json = restClient.get()
-                .uri(uri)
-                .retrieve()
-                .body(String.class);
-
-        try {
-            return OBJECT_MAPPER.readValue(json, CmfUfResponse.class);
-        } catch (Exception e) {
-            throw new RuntimeException("Error al parsear respuesta CMF", e);
-        } finally {
-            ufMetrics.stopTimer(sample);
-        }
+        return executeRequest(uri);
     }
 
     public CmfUfResponse getUfDayToYear(String year, String month, String day) {
-        ufMetrics.recordCall();
-        Timer.Sample sample = ufMetrics.startTimer();
-
-        var endPointUfDayToYear = "/" + year + "/" + month + "/dias/" + day;
-
-        var uri = UriComponentsBuilder.fromUriString(baseUrl + contextPath + endPointUf + endPointUfDayToYear)
+        var uri = UriComponentsBuilder.fromUriString(baseUrl + contextPath + endPointUf)
+                .pathSegment(year, month, "dias", day)
                 .queryParam("apikey", apiKey)
                 .queryParam("formato", "json")
                 .build()
                 .toUri();
+        return executeRequest(uri);
+    }
 
-        var json = restClient.get()
-                .uri(uri)
-                .retrieve()
-                .body(String.class);
-
+    private CmfUfResponse executeRequest(URI uri) {
+        ufMetrics.recordCall();
+        Timer.Sample sample = ufMetrics.startTimer();
         try {
+            var json = restClient.get()
+                    .uri(uri)
+                    .retrieve()
+                    .body(String.class);
             return OBJECT_MAPPER.readValue(json, CmfUfResponse.class);
         } catch (Exception e) {
             throw new RuntimeException("Error al parsear respuesta CMF", e);
