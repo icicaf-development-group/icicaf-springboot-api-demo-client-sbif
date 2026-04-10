@@ -20,6 +20,7 @@ public class CacheConfig {
                 Caffeine.newBuilder()
                         .expireAfterWrite(5, TimeUnit.MINUTES)
                         .maximumSize(30)
+                        .recordStats()
         );
         return cacheManager;
     }
