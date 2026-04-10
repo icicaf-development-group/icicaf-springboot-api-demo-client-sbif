@@ -35,6 +35,15 @@ dependencies {
 	implementation 'com.github.ben-manes.caffeine:caffeine'
 }
 
+tasks.named('bootRun') {
+	def envFile = file('local-env.json')
+	if (envFile.exists()) {
+		def env = new groovy.json.JsonSlurper().parse(envFile)
+		environment env
+	}
+	systemProperty 'spring.profiles.active', System.getProperty('spring.profiles.active', 'develop')
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
 	finalizedBy jacocoTestReport
