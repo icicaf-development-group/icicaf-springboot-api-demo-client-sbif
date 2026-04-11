@@ -73,6 +73,19 @@ public class CmfSbifClient {
         return executeRequest(uri, CmfUtmResponse.class, "UTM");
     }
 
+    public CmfUtmResponse getUtmByMonthAndYear(String year, String month) {
+
+        var uri = UriComponentsBuilder
+                .fromUriString(baseUrl + contextPath + endPointUtm)
+                .pathSegment(year, month)
+                .queryParam("apikey", apiKey)
+                .queryParam("formato", "json")
+                .build()
+                .toUri();
+
+        return executeRequest(uri, CmfUtmResponse.class, "UTM");
+    }
+
     private <T> T executeRequest(URI uri, Class<T> responseType, String type) {
         ufMetrics.recordCall(type);
         Timer.Sample sample = ufMetrics.startTimer();
