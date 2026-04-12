@@ -54,8 +54,10 @@ class CmfSbifClientTest {
                 "http://test.cmf.cl",
                 "/api-sbifv3/recursos_api",
                 "/uf",
+                "/dolar",
                 "/utm",
                 "test-api-key"
+
         );
     }
 

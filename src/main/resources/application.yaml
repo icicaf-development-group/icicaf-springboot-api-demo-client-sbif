@@ -53,3 +53,4 @@ app-config:
       end-point-uf: /uf
       end-point-utm: /utm
       api-key: ${CMF_SBIF_API_KEY}
+      end-point-usd: /dolar

@@ -1,6 +1,7 @@
 package com.cencosud.cencopay.api_demo_client_sbif.client;
 
 import com.cencosud.cencopay.api_demo_client_sbif.config.UfMetrics;
+import com.cencosud.cencopay.api_demo_client_sbif.dto.CmfDolarResponse;
 import com.cencosud.cencopay.api_demo_client_sbif.dto.CmfUfResponse;
 import com.cencosud.cencopay.api_demo_client_sbif.dto.CmfUtmResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,6 +26,7 @@ public class CmfSbifClient {
     private final String contextPath;
     private final String endPointUf;
     private final String endPointUtm;
+    private final String endPointUsd;
     private final String apiKey;
 
     public CmfSbifClient(
@@ -34,6 +36,7 @@ public class CmfSbifClient {
             @Value("${app-config.cmf.sbif.context-path}") String contextPath,
             @Value("${app-config.cmf.sbif.end-point-uf}") String endPointUf,
             @Value("${app-config.cmf.sbif.end-point-utm}") String endPointUtm,
+            @Value("${app-config.cmf.sbif.end-point-usd}") String endPointUsd,
             @Value("${app-config.cmf.sbif.api-key}") String apiKey) {
         this.restClient = restClient;
         this.ufMetrics = ufMetrics;
@@ -41,6 +44,7 @@ public class CmfSbifClient {
         this.contextPath = contextPath;
         this.endPointUf = endPointUf;
         this.endPointUtm = endPointUtm;
+        this.endPointUsd = endPointUsd;
         this.apiKey = apiKey;
     }
 
@@ -102,5 +106,51 @@ public class CmfSbifClient {
             ufMetrics.stopTimer(sample, type);
         }
     }
+
+    public CmfDolarResponse obtenerDolarhoy(){
+
+        //Se define URI para obtener el valor del dolar para el dia, donde se definen los parametros necesarios.
+        var uri = UriComponentsBuilder.fromUriString(baseUrl + contextPath + endPointUsd)
+                .queryParam("apikey",apiKey)
+                .queryParam("formato","JSON")
+                .build()
+                .toUri();
+
+
+        var json = restClient.get()
+                .uri(uri)
+                .retrieve()
+                .body(String.class);
+        try {
+            return OBJECT_MAPPER.readValue(json, CmfDolarResponse.class);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al parsear respuesta CMF", e);
+        }
+
+
+    }
+
+    public CmfDolarResponse obtenerDolarEspecif(String anho, String mes, String dia){
+
+        var uri = UriComponentsBuilder.fromUriString(baseUrl + contextPath + endPointUsd)
+                .pathSegment(anho,mes,"dias",dia)
+                .queryParam("apikey",apiKey)
+                .queryParam("formato","JSON")
+                .build()
+                .toUri();
+
+
+        //Se obtiene el JSON desde CMF
+        var json = restClient.get()
+                .uri(uri)
+                .retrieve()
+                .body(String.class);
+        try {
+            return OBJECT_MAPPER.readValue(json, CmfDolarResponse.class);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al parsear respuesta CMF", e);
+        }
+    }
+
 
 }
