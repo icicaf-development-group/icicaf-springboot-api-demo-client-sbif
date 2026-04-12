@@ -52,3 +52,4 @@ app-config:
       context-path: /api-sbifv3/recursos_api
       end-point-uf: /uf
       api-key: ${CMF_SBIF_API_KEY}
+      end-point-usd: /dolar
