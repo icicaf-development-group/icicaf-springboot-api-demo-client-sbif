@@ -31,3 +31,4 @@ app-config:
       context-path: /api-sbifv3/recursos_api
       end-point-uf: /uf
       api-key: test-api-key
+      end-point-usd: /dolar

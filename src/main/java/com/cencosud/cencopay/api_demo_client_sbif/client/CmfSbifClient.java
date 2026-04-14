@@ -3,12 +3,20 @@ package com.cencosud.cencopay.api_demo_client_sbif.client;
 import com.cencosud.cencopay.api_demo_client_sbif.config.UfMetrics;
 import com.cencosud.cencopay.api_demo_client_sbif.dto.CmfDolarResponse;
 import com.cencosud.cencopay.api_demo_client_sbif.dto.CmfUfResponse;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.Timer;
+import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cglib.core.Local;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
+
+import java.time.LocalDate;
 
 import java.net.URI;
 
@@ -102,27 +110,50 @@ public class CmfSbifClient {
 
     }
 
-    public CmfDolarResponse obtenerDolarEspecif(String anho, String mes, String dia){
+    public CmfDolarResponse obtenerDolarEspecif(String year, String month, String day) {
 
+        int userYear = Integer.parseInt(year);
+        int userMonth = Integer.parseInt(month);
+        int userDay = Integer.parseInt(day);
+
+        // Fecha ingresada por el usuario
+        LocalDate userDate = LocalDate.of(userYear, userMonth, userDay);
+
+        // Fecha actual
+        LocalDate today = LocalDate.now();
+
+        // Validación para Año
+        if (userDate.isAfter(today)) {
+            throw new IllegalArgumentException(
+                    String.format("La fecha %s no es válida. Solo se puede consultar hasta %s", userDate, today)
+            );
+        }
+
+        // Validacion para rango de Mes
+        if (userMonth < 1 || userMonth >12){
+            throw new IllegalArgumentException(
+                    String.format("El mes ingresado debe estar entre 01 y 12. Dato ingresado: "+userMonth));
+        }
+
+        // 2. Construcción de URI
         var uri = UriComponentsBuilder.fromUriString(baseUrl + contextPath + endPointUsd)
-                .pathSegment(anho,mes,"dias",dia)
-                .queryParam("apikey",apiKey)
-                .queryParam("formato","JSON")
+                .pathSegment(year, month, "dias", day)
+                .queryParam("apikey", apiKey)
+                .queryParam("formato", "JSON")
                 .build()
                 .toUri();
 
-
-        //Se obtiene el JSON desde CMF
-        var json = restClient.get()
-                .uri(uri)
-                .retrieve()
-                .body(String.class);
+        // 3. Llamada y mapeo
         try {
+            var json = restClient.get()
+                    .uri(uri)
+                    .retrieve()
+                    .body(String.class);
+
             return OBJECT_MAPPER.readValue(json, CmfDolarResponse.class);
-        } catch (Exception e) {
+
+        } catch (JsonProcessingException e) {
             throw new RuntimeException("Error al parsear respuesta CMF", e);
         }
     }
-
-
 }

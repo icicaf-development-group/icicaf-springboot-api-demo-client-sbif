@@ -73,4 +73,6 @@ public class GlobalExceptionHandler {
         body.put("path", request.getRequestURI());
         return ResponseEntity.status(status).body(body);
     }
+
+
 }

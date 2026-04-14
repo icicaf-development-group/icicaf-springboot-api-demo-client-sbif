@@ -25,7 +25,7 @@ public class DolarServiceImple implements DolarService {
     public DolarResponse obtenerDolarhoy() {
         var response = cmfSbifClient.obtenerDolarhoy();
         var dolar = response.dolar().getFirst();
-        return new DolarResponse(dolar.valordolar(), dolar.fechadolar());
+        return new DolarResponse(dolar.valueDolar(), dolar.dateDolar());
     }
 
 
@@ -33,7 +33,7 @@ public class DolarServiceImple implements DolarService {
     public DolarResponse obtenerDolarEspecif(String anho, String mes, String dia){
         var response = cmfSbifClient.obtenerDolarEspecif(anho,mes,dia);
         var dolar = response.dolar().getFirst();
-        return new DolarResponse(dolar.valordolar(), dolar.fechadolar());
+        return new DolarResponse(dolar.valueDolar(), dolar.dateDolar());
 
 
     }
