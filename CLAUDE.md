@@ -41,38 +41,46 @@ Sensitive config is injected via environment variables (see `example-env.json` f
 
 ## Architecture
 
+Server context path: `/api-demo-client-sbif`. Virtual threads enabled globally.
+
 Request flow:
 
 ```
 HTTP Request
-  → TraceFilter          (extract W3C traceparent, create SERVER span, populate MDC)
-  → UfController         (/api/uf/today, /api/uf/day-to-year)
-  → UfServiceImpl        (checks Caffeine cache on getUfDayToYear; getUfToday is never cached)
-  → CmfSbifClient        (RestClient with OTel context propagation to external API)
-  → GlobalExceptionHandler (ResourceAccessException→504, generic→500)
+  → TraceFilter              (extract W3C traceparent, create SERVER span, populate MDC)
+  → UfController             (/api/uf/today, /api/uf/day-to-year)
+  → UtmController            (/api/utm/today, /api/utm/year-and-month)
+  → UfServiceImpl / UtmServiceImpl   (UF: caches getUfDayToYear; UTM: never cached)
+  → CmfSbifClient            (RestClient with OTel context propagation to external API)
+  → GlobalExceptionHandler   (ResourceAccessException→504, HttpClientError/ServerError→502,
+                               ConstraintViolation→400, generic→500)
 ```
 
 **Key packages** under `com.cencosud.cencopay.api_demo_client_sbif`:
-- `controllers/` — `UfController`
-- `services/` + `services/impl/` — `UfService` interface + `UfServiceImpl`
+- `controllers/` — `UfController`, `UtmController`
+- `services/` + `services/impl/` — `UfService`/`UfServiceImpl`, `UtmService`/`UtmServiceImpl`
 - `client/` — `CmfSbifClient` (uses Spring `RestClient`)
-- `dto/` — `UfResponse` (outbound), `CmfUfResponse` (from external API)
+- `dto/` — `UfResponse`, `UtmResponse` (outbound); `CmfUfResponse`, `CmfUtmResponse` (from CMF API)
 - `config/` — `CacheConfig`, `OpenTelemetryConfig`, `RestClientConfig`, `OpenApiConfig`, `UfMetrics`
 - `exception/` — `GlobalExceptionHandler`
 - `filter/` — `TraceFilter`
 
+### Jackson 2 / Jackson 3 coexistence
+
+Spring Boot 4 uses Jackson 3 (`tools.jackson`), but the CMF API DTOs (`CmfUfResponse`, `CmfUtmResponse`) use Jackson 2 annotations (`com.fasterxml.jackson.annotation.JsonProperty`) because the CMF JSON has PascalCase keys (`"UFs"`, `"Valor"`, `"Fecha"`). To handle this, `CmfSbifClient` deserializes responses using a static `new ObjectMapper()` (Jackson 2) rather than the Spring-managed `ObjectMapper` bean (Jackson 3).
+
 ## Caching
 
 Caffeine cache named `uf`, configured in `CacheConfig`:
-- Only `getUfDayToYear(year, month, day)` is cached (key: `"{year}-{month}-{day}"`)
+- Only `UfServiceImpl.getUfDayToYear(year, month, day)` is cached (key: `"{year}-{month}-{day}"`)
 - TTL: 5 minutes, max 30 entries
-- `getUfToday()` is intentionally NOT cached
+- `getUfToday()` and all UTM methods are intentionally NOT cached
 
 ## Observability
 
 - Traces: `OpenTelemetryConfig` → OTLP HTTP exporter (port 4318) → OTel Collector → Jaeger (UI at http://localhost:16686)
 - `TraceFilter` injects `traceparent` (W3C) and `X-Trace-Id` headers into responses and populates MDC for log correlation
-- Metrics: Micrometer/Prometheus at `/actuator/prometheus`; custom `uf.api.calls` counter and `uf.api.duration` timer defined in `UfMetrics`
+- Metrics: Micrometer/Prometheus at `/actuator/prometheus`; custom `cmf.api.calls` counter and `cmf.api.duration` timer defined in `UfMetrics` (tagged with `type=UF` or `type=UTM`)
 
 ## CI/CD
 

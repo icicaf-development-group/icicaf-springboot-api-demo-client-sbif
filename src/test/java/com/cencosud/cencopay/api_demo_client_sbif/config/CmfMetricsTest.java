@@ -24,7 +24,7 @@ class CmfMetricsTest {
         ufMetrics.recordCall("UF");
         ufMetrics.recordCall("UF");
 
-        Counter counter = registry.find("uf.api.calls").counter();
+        Counter counter = registry.find("cmf.api.calls").counter();
         assertThat(counter).isNotNull();
         assertThat(counter.count()).isEqualTo(2.0);
     }
@@ -36,8 +36,11 @@ class CmfMetricsTest {
     }
 
     @Test
-    void constructor_registersMetrics() {
-        assertThat(registry.find("uf.api.calls").counter()).isNotNull();
-        assertThat(registry.find("uf.api.duration").timer()).isNotNull();
+    void stopTimer_recordsDurationForType() {
+        Timer.Sample sample = ufMetrics.startTimer();
+        ufMetrics.stopTimer(sample, "UF");
+
+        assertThat(registry.find("cmf.api.duration").tag("type", "UF").timer()).isNotNull();
+        assertThat(registry.find("cmf.api.duration").tag("type", "UF").timer().count()).isEqualTo(1);
     }
 }

@@ -47,6 +47,7 @@ public class UtmController {
 
         return ResponseEntity.ok(
                 utmService.getUtmByMonthAndYear(year, month)
+
         );
     }
 }
